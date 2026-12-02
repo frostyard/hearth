@@ -232,7 +232,11 @@ func Start(t testing.TB, app string) *Server {
 // keeps waiting when held is true. s.mu must be held, so the copy is 1
 // moment's set for the caller to close after it releases the lock.
 func (s *Server) linksLocked(held bool) []*link {
-	links := make([]*link, 0, len(s.links)+len(s.waiting))
+	capacity := len(s.links)
+	if held {
+		capacity += len(s.waiting)
+	}
+	links := make([]*link, 0, capacity)
 	for l := range s.links {
 		links = append(links, l)
 	}
