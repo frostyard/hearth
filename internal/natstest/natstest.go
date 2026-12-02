@@ -228,15 +228,25 @@ func Start(t testing.TB, app string) *Server {
 	return s
 }
 
-// closeLinks closes both ends of every live connection of the socket, and of
-// every connection that Hold kept waiting. Release after it is harmless.
-func (s *Server) closeLinks() {
-	s.mu.Lock()
+// linksLocked returns the socket's live connections, and the ones that Hold
+// keeps waiting when held is true. s.mu must be held, so the copy is 1
+// moment's set for the caller to close after it releases the lock.
+func (s *Server) linksLocked(held bool) []*link {
 	links := make([]*link, 0, len(s.links)+len(s.waiting))
 	for l := range s.links {
 		links = append(links, l)
 	}
-	links = append(links, s.waiting...)
+	if held {
+		links = append(links, s.waiting...)
+	}
+	return links
+}
+
+// closeLinks closes both ends of every live connection of the socket, and of
+// every connection that Hold kept waiting. Release after it is harmless.
+func (s *Server) closeLinks() {
+	s.mu.Lock()
+	links := s.linksLocked(true)
 	s.links = map[*link]bool{}
 	s.waiting = nil
 	s.closed = true
@@ -385,10 +395,7 @@ func (s *Server) forget(l *link) {
 // does. The client reconnects.
 func (s *Server) Drop() {
 	s.mu.Lock()
-	links := make([]*link, 0, len(s.links))
-	for l := range s.links {
-		links = append(links, l)
-	}
+	links := s.linksLocked(false)
 	s.mu.Unlock()
 	for _, l := range links {
 		s.forget(l)
