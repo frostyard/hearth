@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	connectrpc.com/connect v1.21.1
 	github.com/frostyard/hearth v0.0.0-20261116071607-859e17e3e4c6
-	github.com/modelcontextprotocol/go-sdk v1.8.0
+	github.com/modelcontextprotocol/go-sdk v1.9.0
 	google.golang.org/protobuf v1.36.12
 	modernc.org/sqlite v1.63.0
 )
