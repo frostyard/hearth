@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-04",
+  "scope": "internal/natstest",
+  "correction": "A test that proves a server closed a socket must require the end of the stream itself: a zero-byte read whose error is io.EOF. Accepting every error that is not a timeout passes on an unexpected error and proves nothing about the closure.",
+  "evidence": "frostyard/hearth#21, small-fixes lane s1204-12 owner correction 1 of head 035afae",
+  "promoted_to": "internal/natstest/natstest_test.go"
+}

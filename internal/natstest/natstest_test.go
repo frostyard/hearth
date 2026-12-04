@@ -2,6 +2,7 @@ package natstest_test
 
 import (
 	"errors"
+	"io"
 	"net"
 	"os"
 	"runtime"
@@ -64,16 +65,17 @@ func TestCleanupClosesHeldConnection(t *testing.T) {
 		t.Errorf("the server holds %d connection(s) after its cleanup, want none", got)
 	}
 
-	// The client reads the end of the stream within the deadline: an error
-	// that is the end of the stream or a closed connection, never a timeout,
-	// which would mean the cleanup left the waiting connection open.
+	// The client reads the end of the stream within the deadline: a zero-byte
+	// read whose error is io.EOF. A timeout means the cleanup left the waiting
+	// connection open, and any other error is not the end of the stream.
 	if err := conn.SetReadDeadline(time.Now().Add(5 * time.Second)); err != nil {
 		t.Fatalf("set the read deadline: %v", err)
 	}
-	if n, err := conn.Read(make([]byte, 1)); err == nil {
-		t.Errorf("the connection of a closed server read %d byte(s), want the end of the stream", n)
-	} else if errors.Is(err, os.ErrDeadlineExceeded) {
+	n, err := conn.Read(make([]byte, 1))
+	if errors.Is(err, os.ErrDeadlineExceeded) {
 		t.Errorf("the held connection kept reading after the cleanup: the read timed out instead of reaching the end of the stream")
+	} else if n != 0 || !errors.Is(err, io.EOF) {
+		t.Errorf("the connection of a closed server read %d byte(s) with err %v, want a zero-byte read at the end of the stream (io.EOF)", n, err)
 	}
 
 	// Release after the cleanup is harmless: the connection is closed, and there
@@ -115,16 +117,11 @@ func TestDropKeepsHeldConnectionWaitingThenReleaseSplicesIt(t *testing.T) {
 	if err := conn.SetReadDeadline(time.Now().Add(5 * time.Second)); err != nil {
 		t.Fatalf("set the read deadline: %v", err)
 	}
-	greeting := make([]byte, 0, 64)
-	for len(greeting) < len("INFO ") {
-		chunk := make([]byte, 64)
-		n, err := conn.Read(chunk)
-		if err != nil {
-			t.Fatalf("read the greeting after Release: %v", err)
-		}
-		greeting = append(greeting, chunk[:n]...)
+	var greeting [len("INFO ")]byte
+	if _, err := io.ReadFull(conn, greeting[:]); err != nil {
+		t.Fatalf("read the greeting after Release: %v", err)
 	}
-	if string(greeting[:len("INFO ")]) != "INFO " {
-		t.Fatalf("the greeting starts with %q, want the NATS INFO greeting", greeting[:len("INFO ")])
+	if string(greeting[:]) != "INFO " {
+		t.Fatalf("the greeting starts with %q, want the NATS INFO greeting", greeting[:])
 	}
 }
