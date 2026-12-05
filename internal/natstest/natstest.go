@@ -229,18 +229,18 @@ func Start(t testing.TB, app string) *Server {
 }
 
 // linksLocked returns the socket's live connections, and the ones that Hold
-// keeps waiting when held is true. s.mu must be held, so the copy is 1
-// moment's set for the caller to close after it releases the lock.
-func (s *Server) linksLocked(held bool) []*link {
+// keeps waiting when includeWaiting is true. s.mu must be held, so the copy is
+// 1 moment's set for the caller to close after it releases the lock.
+func (s *Server) linksLocked(includeWaiting bool) []*link {
 	capacity := len(s.links)
-	if held {
+	if includeWaiting {
 		capacity += len(s.waiting)
 	}
 	links := make([]*link, 0, capacity)
 	for l := range s.links {
 		links = append(links, l)
 	}
-	if held {
+	if includeWaiting {
 		links = append(links, s.waiting...)
 	}
 	return links
