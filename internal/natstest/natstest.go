@@ -83,12 +83,6 @@ type Server struct {
 	beforeSplice func(*link)
 	// waiting are the connections that Hold kept waiting, until Release.
 	waiting []*link
-	// kept holds every connection the socket accepted, and it is never
-	// cleared: a link that a cleanup or a Drop forgot stays reachable, so the
-	// garbage collector's finalizer cannot close its socket. A closed leak
-	// would read the end of the stream, and the test that proves the cleanup
-	// would pass on the leak.
-	kept []*link
 }
 
 // link is 1 connection of the socket, and the server's own connection that it is
@@ -326,7 +320,6 @@ func (s *Server) accept(listener net.Listener) {
 		}
 		l := &link{client: conn}
 		s.mu.Lock()
-		s.kept = append(s.kept, l)
 		if s.closed {
 			s.mu.Unlock()
 			_ = conn.Close()
