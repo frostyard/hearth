@@ -83,6 +83,12 @@ type Server struct {
 	beforeSplice func(*link)
 	// waiting are the connections that Hold kept waiting, until Release.
 	waiting []*link
+	// kept holds every connection the socket accepted, and it is never
+	// cleared: a link that a cleanup or a Drop forgot stays reachable, so the
+	// garbage collector's finalizer cannot close its socket. A closed leak
+	// would read the end of the stream, and the test that proves the cleanup
+	// would pass on the leak.
+	kept []*link
 }
 
 // link is 1 connection of the socket, and the server's own connection that it is
@@ -229,18 +235,18 @@ func Start(t testing.TB, app string) *Server {
 }
 
 // linksLocked returns the socket's live connections, and the ones that Hold
-// keeps waiting when held is true. s.mu must be held, so the copy is 1
-// moment's set for the caller to close after it releases the lock.
-func (s *Server) linksLocked(held bool) []*link {
+// keeps waiting when includeWaiting is true. s.mu must be held, so the copy is
+// 1 moment's set for the caller to close after it releases the lock.
+func (s *Server) linksLocked(includeWaiting bool) []*link {
 	capacity := len(s.links)
-	if held {
+	if includeWaiting {
 		capacity += len(s.waiting)
 	}
 	links := make([]*link, 0, capacity)
 	for l := range s.links {
 		links = append(links, l)
 	}
-	if held {
+	if includeWaiting {
 		links = append(links, s.waiting...)
 	}
 	return links
@@ -320,6 +326,7 @@ func (s *Server) accept(listener net.Listener) {
 		}
 		l := &link{client: conn}
 		s.mu.Lock()
+		s.kept = append(s.kept, l)
 		if s.closed {
 			s.mu.Unlock()
 			_ = conn.Close()

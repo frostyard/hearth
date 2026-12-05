@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-04",
+  "scope": "internal/natstest",
+  "correction": "A test that proves a cleanup closed a connection must keep the server's accepted endpoint reachable until its read assertion: otherwise the garbage collector's finalizer can close the leaked socket, and a cleanup that leaks the connection passes the test.",
+  "evidence": "frostyard/hearth#21, stopped submission of branch test/held-link-cleanup at 921fd77: the mutant whose cleanup omits waiting links passed 1 of 40 runs",
+  "promoted_to": "internal/natstest/natstest.go"
+}
