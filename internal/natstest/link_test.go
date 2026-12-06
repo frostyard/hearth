@@ -96,6 +96,10 @@ func TestCleanupClosesHeldConnection(t *testing.T) {
 		srv  *Server
 		conn net.Conn
 		held *link
+		// setupDone records that the setup sub-test's body ran to its end:
+		// a sub-name filter skips the body and still reports success, so
+		// the outer test must not trust t.Run's true alone.
+		setupDone bool
 	)
 	// The parent test owns the client connection: the sub-test registers its
 	// close with the parent as soon as the dial yields it, so a failed setup
@@ -139,11 +143,18 @@ func TestCleanupClosesHeldConnection(t *testing.T) {
 		if n, err := conn.Read(make([]byte, 1)); !errors.Is(err, os.ErrDeadlineExceeded) {
 			t.Fatalf("before the cleanup the held connection read %d byte(s) with err %v, want it still waiting (a read timeout)", n, err)
 		}
+		setupDone = true
 	}) {
 		// The parent's cleanup already owns the connection, whatever the
 		// sub-test reached: the outer checked read would only add noise, so
 		// stop here even when both references were captured.
 		t.Fatal("the setup sub-test failed")
+	}
+	if !setupDone {
+		// A sub-name filter (go test -run 'A$/b') can skip the sub-test's
+		// body and still report success: nothing was set up, so say so
+		// instead of dereferencing the references the body never set.
+		t.Fatal("the setup sub-test never ran: a sub-name filter skipped it, so the server, the connection and the held link were never set up")
 	}
 	defer runtime.KeepAlive(conn)
 	defer runtime.KeepAlive(held)
