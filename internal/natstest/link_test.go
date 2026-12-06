@@ -97,9 +97,14 @@ func TestCleanupClosesHeldConnection(t *testing.T) {
 		conn net.Conn
 		held *link
 	)
+	// The parent test owns the client connection: the sub-test registers its
+	// close with the parent as soon as the dial yields it, so a failed setup
+	// leaks nothing, and a successful one keeps the connection open through
+	// the sub-test's cleanup and the outer checked read.
+	parent := t
 	// The sub-test's server is cleaned up when the sub-test ends, and the
 	// connection stays open for the outer test.
-	t.Run("server", func(t *testing.T) {
+	if !t.Run("server", func(t *testing.T) {
 		srv = Start(t, "notes")
 		// The socket keeps every new connection unspliced: the client reads
 		// nothing, and it waits.
@@ -109,6 +114,11 @@ func TestCleanupClosesHeldConnection(t *testing.T) {
 		if err != nil {
 			t.Fatalf("dial the socket: %v", err)
 		}
+		parent.Cleanup(func() {
+			if err := conn.Close(); err != nil {
+				parent.Errorf("close the connection: %v", err)
+			}
+		})
 		// The fixture owns the connection as its 1 waiting link, with none
 		// spliced, and the outer test keeps that exact link through the
 		// checked read.
@@ -129,21 +139,11 @@ func TestCleanupClosesHeldConnection(t *testing.T) {
 		if n, err := conn.Read(make([]byte, 1)); !errors.Is(err, os.ErrDeadlineExceeded) {
 			t.Fatalf("before the cleanup the held connection read %d byte(s) with err %v, want it still waiting (a read timeout)", n, err)
 		}
-	})
-	// A failure before the checked read closes the client's connection here,
-	// so a short-circuited setup leaks nothing.
-	if conn != nil {
-		t.Cleanup(func() {
-			if err := conn.Close(); err != nil {
-				t.Errorf("close the connection: %v", err)
-			}
-		})
-	}
-	if conn == nil {
-		t.Fatal("the sub-test opened no connection")
-	}
-	if held == nil {
-		t.Fatal("the sub-test took no held link")
+	}) {
+		// The parent's cleanup already owns the connection, whatever the
+		// sub-test reached: the outer checked read would only add noise, so
+		// stop here even when both references were captured.
+		t.Fatal("the setup sub-test failed")
 	}
 	defer runtime.KeepAlive(conn)
 	defer runtime.KeepAlive(held)
