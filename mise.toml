@@ -8,7 +8,7 @@ lockfile = true
 
 [tools]
 # make lint, and so make verify, check and ci; the Makefile checks this release.
-golangci-lint = "2.15.0"
+golangci-lint = "2.16.0"
 # make verify lints and formats the proto files; buf and make generate use the
 # local plugin.
 buf = "1.75.0"

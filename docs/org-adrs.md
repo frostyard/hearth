@@ -40,8 +40,8 @@ Some decisions apply only when the repository gains a certain kind of code.
 A Go repository uses the Go minor and the golangci-lint version in core's
 `frostyard-go-repo` skill, section
 [Fleet toolchain](https://github.com/frostyard/core/blob/main/.agents/skills/frostyard-go-repo/SKILL.md#fleet-toolchain):
-`go.mod` names `go 1.27.4`, and [`mise.toml`](../mise.toml) pins golangci-lint
-2.15.0.
+`go.mod` names `go 1.27.5`, and [`mise.toml`](../mise.toml) pins golangci-lint
+2.16.0.
 
 When you change behavior that one of these ADRs covers, update or supersede the
 ADR in frostyard/core first.
