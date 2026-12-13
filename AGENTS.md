@@ -107,6 +107,11 @@ directive of `go.mod`
   change.
 - Tests run unfiltered (`go test ./...`, frostyard/core ADR-0038). A test uses
   a temp dir, and never sleeps, uses the network or the wall clock.
+- In `internal/natstest`, a test that checks whether cleanup closed a
+  connection keeps the exact server-side accepted connection reachable
+  through the client's read assertion, for example with
+  `runtime.KeepAlive` on the held link. Its finalizer could otherwise close
+  a leaked connection and make the test pass.
 - `make vulncheck` needs the network, so it is in no gate; CI runs it as its
   own job.
 - Fix a lint finding rather than loosening `.golangci.yml`.
