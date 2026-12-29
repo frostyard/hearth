@@ -2,8 +2,9 @@
 
 ## Supported versions
 
-hearth is pre-release. Only the latest `v0` tag and the `main` branch get
-fixes. An older tag gets no fix; move to the latest release.
+Hearth was retired on December 28, 2026. No version or branch is
+supported, including `main`. There will be no fixes, including security
+fixes. See [Retired software](https://frostyard.org/retired/).
 
 ## Reporting a vulnerability
 
