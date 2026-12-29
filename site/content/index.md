@@ -14,17 +14,11 @@ hide:
 
 <p class="fy-hero__lede">hearth is a toolkit for frostyard's first-party apps: Protobuf options, plugins and a Go runtime. 1 Protobuf service gives an app its API, its MCP tools, its permission checks, its events and a versioned manifest, and the 5 cannot drift from each other.</p>
 
-[Install hearth →](getting-started/install.md){ .md-button .md-button--primary }
 [Read the guide](guides/options.md){ .md-button }
 
 </div>
 <img class="fy-hero__icon" src="assets/logo.svg" alt="">
 </div>
-
-[Install hearth](getting-started/install.md) covers the Go toolchain, the 5
-commands and how to pin a version. The
-[notes-lite example](https://github.com/frostyard/hearth/tree/main/examples/notes-lite)
-builds a whole app from its README.
 
 ## What hearth gives you
 
@@ -89,39 +83,35 @@ builds a whole app from its README.
 
 </div>
 
-## Start here
+## Guides and reference
 
 <div class="grid cards" markdown>
 
-- <span class="fy-index">01</span> **[Install](getting-started/install.md)**
-
-    Install the 5 commands, and pin their version.
-
-- <span class="fy-index">02</span> **[The options](guides/options.md)**
+- <span class="fy-index">01</span> **[The options](guides/options.md)**
 
     Write the options that give an app its manifest.
 
-- <span class="fy-index">03</span> **[The manifest](guides/manifest.md)**
+- <span class="fy-index">02</span> **[The manifest](guides/manifest.md)**
 
     Generate a manifest, and check its compatibility against the default branch.
 
-- <span class="fy-index">04</span> **[Permissions](guides/permissions.md)**
+- <span class="fy-index">03</span> **[Permissions](guides/permissions.md)**
 
     Read a grant, write a hook, and trust lodge's headers on 1 socket only.
 
-- <span class="fy-index">05</span> **[The Connect route](guides/connect.md)**
+- <span class="fy-index">04</span> **[The Connect route](guides/connect.md)**
 
     Serve an app's API over Connect, on its private socket and on lodge's.
 
-- <span class="fy-index">06</span> **[MCP tools](guides/mcp.md)**
+- <span class="fy-index">05</span> **[MCP tools](guides/mcp.md)**
 
     Serve an app's agent RPCs to an agent, over stdio or through lodge.
 
-- <span class="fy-index">07</span> **[Events](guides/events.md)**
+- <span class="fy-index">06</span> **[Events](guides/events.md)**
 
     Publish an app's events with its changes, standalone or through lodge.
 
-- <span class="fy-index">08</span> **[Manifest format](reference/manifest.md)**
+- <span class="fy-index">07</span> **[Manifest format](reference/manifest.md)**
 
     Look up every member of the format.
 

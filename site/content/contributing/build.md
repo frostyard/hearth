@@ -6,7 +6,6 @@ package manager beyond that, and no network access in its tests.
 ## Build and check
 
 ```sh
-mise install   # golangci-lint, buf, protoc-gen-go, svu
 make check     # format, then verify
 make ci        # what CI runs: verify, the generated code, race, cross-builds, the example
 ```

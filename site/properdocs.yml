@@ -25,8 +25,7 @@ validation:
 
 nav:
   - Home: index.md
-  - Get started:
-      - Install: getting-started/install.md
+  - Installation status: getting-started/install.md
   - Guides:
       - The options: guides/options.md
       - The manifest: guides/manifest.md
@@ -42,6 +41,7 @@ nav:
 
 theme:
   name: materialx
+  custom_dir: overrides
   logo: assets/logo.svg
   favicon: assets/logo.svg
   language: en
