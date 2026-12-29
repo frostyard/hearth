@@ -7,7 +7,10 @@ gives an app its API, its MCP tools, its permission checks, its events and a
 versioned manifest. It is for the developers of those apps, and for the agents
 that call them.
 
-**Status:** pre-release. The options' extension numbers are in-house until the Protobuf global extension registry grants one.
+**Status:** deprecated. Hearth was retired on December 28, 2026.
+Nobody maintains it, and there will be no fixes, including security fixes.
+This repository will be archived and remain readable. See
+[Retired software](https://frostyard.org/retired/).
 
 **Documentation:** [frostyard.github.io/hearth](https://frostyard.github.io/hearth/)
 
@@ -42,20 +45,13 @@ that call them.
   change needs the app's next major version
   ([the manifest](https://frostyard.github.io/hearth/guides/manifest/)).
 
-## Install
+## Install availability
 
-```sh
-go install github.com/frostyard/hearth/cmd/hearth@latest
-go install github.com/frostyard/hearth/cmd/protoc-gen-hearth-manifest@latest
-go install github.com/frostyard/hearth/cmd/protoc-gen-hearth-authz@latest
-go install github.com/frostyard/hearth/cmd/protoc-gen-hearth-mcp@latest
-go install github.com/frostyard/hearth/cmd/protoc-gen-hearth-events@latest
-```
-
-An app's module can also run each plugin with `go run` at the version its
-`go.mod` requires.
-[Install](https://frostyard.github.io/hearth/getting-started/install/) lists
-the other ways, how to pin a version, and the requirements.
+Existing Go module tags remain available. Retirement does not remove installed
+binaries, generated files or app data. To remove a copy installed with `go install`,
+remove only the `hearth` and `protoc-gen-hearth-*` binaries from `GOBIN` (by
+default, `$(go env GOPATH)/bin`). Keep your app's files and back up its data
+before removing the app itself. Builds that use the plugins still need them.
 
 ## Use
 
