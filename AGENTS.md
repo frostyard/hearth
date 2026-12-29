@@ -19,9 +19,10 @@ canonical paths; keep content tool-agnostic.
 
 ## Status
 
-Incubating and pre-release. The repository is a frostyard/core
-[Plan 0002](https://github.com/frostyard/core/blob/main/docs/plans/0002-org-portfolio-roadmap.md#incubating-repositories)
-repository: its decision date is 2027-03-31. Phase 1 is built: the options,
+Retired on December 28, 2026. No version is maintained or receives fixes.
+See [README.md](README.md) and [SECURITY.md](SECURITY.md).
+
+Phase 1 is built: the options,
 the model, the manifest plugin, the schema, the CLI, the Go gate and the docs
 site. Phase 2 is built: the permission runtime, the permission plugin, the
 lodge adapter, the MCP plugin and its server, and the demo app of
@@ -245,8 +246,7 @@ Docs live in `docs/` in 4 categories (frostyard/core ADR-0025). Every new doc
 starts from its category's `TEMPLATE.md` and follows its structure:
 
 - `docs/adr/`: why we decided. Immutable once Accepted; a reversal is a new ADR
-  that marks the old one Superseded. While the repository is pre-release, a
-  Proposed ADR may still be edited in place.
+  that marks the old one Superseded.
 - `docs/design/`: how it fits together. Living; updated in place to match
   reality.
 - `docs/specs/`: exact contracts. Change only alongside the implementing code.
